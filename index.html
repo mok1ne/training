@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>План лицевых тренировок - 12 недель</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1e1b4b 0%, #581c87 50%, #1e1b4b 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            margin-bottom: 32px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+            background: linear-gradient(to right, #c084fc, #f9a8d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #d8b4fe;
+            font-size: 1rem;
+        }
+
+        /* Cards */
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 24px;
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            font-size: 1.25rem;
+            font-weight: bold;
+        }
+
+        .icon {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* Goals Progress */
+        .goal-item {
+            margin-bottom: 16px;
+        }
+
+        .goal-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+            font-size: 0.875rem;
+        }
+
+        .goal-percent {
+            color: #d8b4fe;
+        }
+
+        .progress-bar {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 9999px;
+            height: 8px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 9999px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-green { background: #22c55e; }
+        .progress-yellow { background: #eab308; }
+        .progress-orange { background: #f97316; }
+
+        /* Week Progression */
+        .week-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .week-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+        }
+
+        .week-number {
+            color: #c084fc;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .week-focus {
+            font-size: 0.875rem;
+            margin-bottom: 8px;
+        }
+
+        .week-intensity {
+            font-size: 0.75rem;
+            color: #d8b4fe;
+        }
+
+        /* Day Selector */
+        .day-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .day-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .day-btn:hover {
+            border-color: rgba(168, 85, 247, 0.5);
+        }
+
+        .day-btn.active {
+            background: rgba(147, 51, 234, 0.3);
+            border-color: #c084fc;
+            transform: scale(1.05);
+        }
+
+        .day-icon {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+        }
+
+        .day-label {
+            font-weight: bold;
+            font-size: 1.125rem;
+            margin-bottom: 4px;
+        }
+
+        .day-time {
+            font-size: 0.875rem;
+            color: #d8b4fe;
+            margin-bottom: 8px;
+        }
+
+        .day-duration {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 12px;
+        }
+
+        .day-progress {
+            font-size: 0.75rem;
+            color: #d8b4fe;
+            margin-top: 8px;
+        }
+
+        /* Exercise List */
+        .exercise-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .exercise-item.completed {
+            border-color: rgba(34, 197, 94, 0.5);
+        }
+
+        .exercise-header {
+            display: flex;
+            gap: 16px;
+            align-items: start;
+        }
+
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .checkbox.checked {
+            background: #22c55e;
+            border-color: #22c55e;
+        }
+
+        .checkbox.checked::after {
+            content: '✓';
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .exercise-content {
+            flex: 1;
+        }
+
+        .exercise-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 8px;
+            gap: 16px;
+        }
+
+        .exercise-name {
+            font-weight: bold;
+            font-size: 1.125rem;
+            margin-bottom: 4px;
+        }
+
+        .exercise-target {
+            font-size: 0.875rem;
+            color: #d8b4fe;
+            margin-bottom: 8px;
+        }
+
+        .exercise-time {
+            background: rgba(147, 51, 234, 0.3);
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            white-space: nowrap;
+        }
+
+        .exercise-description {
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 8px;
+        }
+
+        .exercise-sets {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            color: #e9d5ff;
+            margin-bottom: 12px;
+        }
+
+        .expand-btn {
+            background: none;
+            border: none;
+            color: #c084fc;
+            cursor: pointer;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0;
+            transition: color 0.3s ease;
+        }
+
+        .expand-btn:hover {
+            color: #d8b4fe;
+        }
+
+        .exercise-details {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: none;
+        }
+
+        .exercise-details.show {
+            display: block;
+        }
+
+        .tips-box {
+            background: rgba(88, 28, 135, 0.3);
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .tips-title {
+            font-weight: 600;
+            color: #d8b4fe;
+            margin-bottom: 8px;
+        }
+
+        .tips-content {
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.8);
+            white-space: pre-line;
+        }
+
+        .exercise-image {
+            text-align: center;
+            font-size: 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 12px;
+        }
+
+        /* Notes */
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .note-card {
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .note-success {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .note-warning {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .note-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .note-success .note-title {
+            color: #4ade80;
+        }
+
+        .note-warning .note-title {
+            color: #f87171;
+        }
+
+        .note-list {
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .note-list li {
+            margin-bottom: 4px;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            body {
+                padding: 12px;
+            }
+
+            .header h1 {
+                font-size: 1.75rem;
+            }
+
+            .header p {
+                font-size: 0.875rem;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            .day-selector {
+                grid-template-columns: 1fr;
+            }
+
+            .week-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .exercise-top {
+                flex-direction: column;
+            }
+
+            .exercise-time {
+                align-self: flex-start;
+            }
+
+            .notes-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .day-btn {
+                padding: 16px;
+            }
+
+            .day-icon {
+                font-size: 2rem;
+            }
+
+            .exercise-name {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>План лицевых тренировок</h1>
+            <p>12-недельная программа для достижения ваших эстетических целей</p>
+        </div>
+
+        <!-- Goals Progress -->
+        <div class="card">
+            <div class="card-title">
+                🎯 Достижимость целей
+            </div>
+            <div id="goalsContainer"></div>
+        </div>
+
+        <!-- Week Progression -->
+        <div class="card">
+            <div class="card-title">
+                📈 Прогрессия нагрузки (12 недель)
+            </div>
+            <div class="week-grid" id="weekContainer"></div>
+        </div>
+
+        <!-- Day Selector -->
+        <div class="day-selector" id="daySelector"></div>
+
+        <!-- Exercise List -->
+        <div class="card">
+            <div class="card-title">
+                ⏰ <span id="currentDayLabel">Упражнения</span>
+            </div>
+            <div id="exerciseContainer"></div>
+        </div>
+
+        <!-- Notes -->
+        <div class="notes-grid">
+            <div class="note-card note-success">
+                <div class="note-title">✅ Ключевые правила</div>
+                <ul class="note-list">
+                    <li>• Регулярность важнее интенсивности</li>
+                    <li>• Первые результаты через 4-6 недель</li>
+                    <li>• Mewing практикуйте постоянно</li>
+                    <li>• Фото прогресса раз в месяц</li>
+                </ul>
+            </div>
+            <div class="note-card note-warning">
+                <div class="note-title">⚠️ Предостережения</div>
+                <ul class="note-list">
+                    <li>• Жевание макс. 15 мин/день</li>
+                    <li>• При боли - прекратите</li>
+                    <li>• Массаж только с маслом</li>
+                    <li>• Не давите слишком сильно</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        const goals = [
+            { name: 'Четкая линия челюсти', progress: 85, color: 'progress-green' },
+            { name: 'Второй подбородок', progress: 80, color: 'progress-green' },
+            { name: 'Симметрия лица', progress: 55, color: 'progress-yellow' },
+            { name: 'Hunter Eyes', progress: 35, color: 'progress-orange' }
+        ];
+
+        const weekProgression = [
+            { week: '1-2', focus: 'Адаптация и освоение техники', intensity: 'Легкая' },
+            { week: '3-4', focus: 'Увеличение повторений', intensity: 'Средняя' },
+            { week: '5-8', focus: 'Полная интенсивность', intensity: 'Высокая' },
+            { week: '9-12', focus: 'Поддержание и усложнение', intensity: 'Высокая+' }
+        ];
+
+        const daySchedule = {
+            morning: { time: '7:00 - 7:15', duration: '10-15 мин', icon: '🌅', label: 'Утро' },
+            midday: { time: '12:00 - 12:15', duration: '13-15 мин', icon: '☀️', label: 'День' },
+            evening: { time: '20:00 - 20:30', duration: '15-20 мин', icon: '🌙', label: 'Вечер' }
+        };
+
+        const exercises = {
+            morning: [
+                {
+                    id: 'm1',
+                    name: 'Лимфодренажный массаж',
+                    time: '5 мин',
+                    target: '👁️ Hunter Eyes + 🎯 Общее',
+                    description: 'От внутренних уголков глаз к внешним, затем к вискам. Легкие надавливания.',
+                    sets: 'Непрерывно 5 минут',
+                    tips: '• Используйте масло или сыворотку\n• Движения должны быть мягкими\n• Направление - по массажным линиям\n• Утром особенно важно для снятия отечности',
+                    image: '👆 → 👁️ → 👂'
+                },
+                {
+                    id: 'm2',
+                    name: 'Активация платизмы',
+                    time: '3 мин',
+                    target: '🎯 Линия челюсти + Подбородок',
+                    description: 'Откройте рот, оттяните уголки вниз, напрягая шею. Должны появиться вертикальные полосы.',
+                    sets: '3 подхода × 10 повторений (удержание 10 сек)',
+                    tips: '• Почувствуйте напряжение от подбородка до ключиц\n• Не сжимайте зубы\n• Дышите ровно\n• Это "пробуждает" мышцы шеи'
+                },
+                {
+                    id: 'm3',
+                    name: 'Mewing - постоянная практика',
+                    time: '⏰ Весь день',
+                    target: '🎯 Все цели',
+                    description: 'Весь язык прижат к нёбу, губы сомкнуты, дыхание через нос.',
+                    sets: 'Постоянно в течение дня',
+                    tips: '• Язык должен касаться нёба по всей длине\n• Кончик за передними зубами, но не касается их\n• Задняя часть языка тоже прижата\n• Это основа всех изменений!'
+                }
+            ],
+            midday: [
+                {
+                    id: 'd1',
+                    name: 'Chin Lifts (подъемы подбородка)',
+                    time: '2 мин',
+                    target: '🎯 Линия челюсти + Подбородок',
+                    description: 'Запрокиньте голову, смотрите в потолок, выдвигайте челюсть вперед.',
+                    sets: '2 подхода × 10 повторений (удержание 10 сек)',
+                    tips: '• Почувствуйте растяжение под подбородком\n• Не сжимайте губы слишком сильно\n• Держите плечи расслабленными\n• Идеально после обеда'
+                },
+                {
+                    id: 'd2',
+                    name: 'Жевательная тренировка',
+                    time: '10 мин',
+                    target: '🎯 Линия челюсти + Симметрия',
+                    description: 'Жевательная резинка или тренажер. Чередуйте стороны каждые 2 минуты.',
+                    sets: '10 минут (по 2 мин на каждую сторону, затем обе)',
+                    tips: '• ВАЖНО: чередуйте стороны для симметрии\n• Не переусердствуйте - риск ВНЧС\n• Максимум 15 мин в день\n• Жуйте медленно и осознанно'
+                },
+                {
+                    id: 'd3',
+                    name: 'Проверка осанки',
+                    time: '1 мин',
+                    target: '🎯 Все цели',
+                    description: 'Встаньте у стены: затылок, лопатки, ягодицы и пятки касаются стены.',
+                    sets: 'Каждые 2-3 часа',
+                    tips: '• Голова не должна выдвигаться вперед\n• Подбородок параллелен полу\n• Плечи расслаблены и отведены назад\n• "Текстовая шея" ухудшает все показатели'
+                }
+            ],
+            evening: [
+                {
+                    id: 'e1',
+                    name: 'Squinting (прищуривание)',
+                    time: '3 мин',
+                    target: '👁️ Hunter Eyes',
+                    description: 'Прищурьтесь нижними веками, не двигая верхними.',
+                    sets: '3 подхода × 10 повторений (удержание 5 сек)',
+                    tips: '• Верхние веки остаются неподвижными\n• Вы должны чувствовать работу под глазами\n• Не морщите нос\n• Укрепляет круговую мышцу глаза'
+                },
+                {
+                    id: 'e2',
+                    name: 'Сопротивление бровям',
+                    time: '2 мин',
+                    target: '👁️ Hunter Eyes + Симметрия',
+                    description: 'Указательные пальцы над бровями, создавайте сопротивление при подъеме бровей.',
+                    sets: '5 повторений × 10 сек удержание',
+                    tips: '• Давление должно быть умеренным\n• Если асимметрия - больше работайте слабой стороной\n• Лоб не должен морщиться'
+                },
+                {
+                    id: 'e3',
+                    name: 'Tongue Press',
+                    time: '2 мин',
+                    target: '🎯 Подбородок + Шея',
+                    description: 'Максимально прижмите язык к нёбу, одновременно прижмите подбородок к груди.',
+                    sets: '2 подхода × 10 повторений (удержание 5 сек)',
+                    tips: '• Должно ощущаться сильное напряжение под челюстью\n• Это одно из самых эффективных упражнений\n• Дышите через нос'
+                },
+                {
+                    id: 'e4',
+                    name: 'Гуаша массаж',
+                    time: '5 мин',
+                    target: '🎯 Линия челюсти + Лимфодренаж',
+                    description: 'Скребком гуаша проводите от центра подбородка к ушам вдоль линии челюсти.',
+                    sets: 'По 10 движений с каждой стороны',
+                    tips: '• Обязательно используйте масло\n• Угол скребка 15-30° к коже\n• Среднее давление\n• От центра к периферии\n• Завершите дренажом вниз по шее'
+                },
+                {
+                    id: 'e5',
+                    name: 'Neck Curl (лежа)',
+                    time: '2 мин',
+                    target: '🎯 Подбородок + Шея',
+                    description: 'Лежа на спине, приподнимите голову, прижимая подбородок к груди. Плечи на полу.',
+                    sets: '2 подхода × 8 повторений (удержание 10 сек)',
+                    tips: '• Плечи не отрываются от пола!\n• Работают только мышцы шеи\n• Если слишком легко - увеличьте время удержания\n• Отличное завершение дня'
+                },
+                {
+                    id: 'e6',
+                    name: 'Гласные звуки',
+                    time: '2 мин',
+                    target: '🎯 Подбородок + Общий тонус',
+                    description: 'Преувеличенно произносите "А-О-У-И-Э" с широкой амплитудой.',
+                    sets: '3 подхода × 10 повторений каждой гласной',
+                    tips: '• Максимально открывайте рот на "А"\n• Вытягивайте губы на "О" и "У"\n• Растягивайте в улыбку на "И" и "Э"\n• Помогает расслабить напряженные мышцы'
+                }
+            ]
+        };
+
+        // State
+        let currentDay = 'morning';
+        let completedExercises = JSON.parse(localStorage.getItem('completedExercises') || '{}');
+
+        // Initialize
+        function init() {
+            renderGoals();
+            renderWeeks();
+            renderDaySelector();
+            renderExercises();
+        }
+
+        function renderGoals() {
+            const container = document.getElementById('goalsContainer');
+            container.innerHTML = goals.map(goal => `
+                <div class="goal-item">
+                    <div class="goal-header">
+                        <span>${goal.name}</span>
+                        <span class="goal-percent">${goal.progress}% реалистично</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill ${goal.color}" style="width: ${goal.progress}%"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderWeeks() {
+            const container = document.getElementById('weekContainer');
+            container.innerHTML = weekProgression.map(phase => `
+                <div class="week-card">
+                    <div class="week-number">Недели ${phase.week}</div>
+                    <div class="week-focus">${phase.focus}</div>
+                    <div class="week-intensity">Интенсивность: ${phase.intensity}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderDaySelector() {
+            const container = document.getElementById('daySelector');
+            container.innerHTML = Object.keys(daySchedule).map(day => {
+                const schedule = daySchedule[day];
+                const progress = calculateDayProgress(day);
+                return `
+                    <div class="day-btn ${currentDay === day ? 'active' : ''}" onclick="selectDay('${day}')">
+                        <div class="day-icon">${schedule.icon}</div>
+                        <div class="day-label">${schedule.label}</div>
+                        <div class="day-time">${schedule.time}</div>
+                        <div class="day-duration">${schedule.duration}</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-green" style="width: ${progress}%"></div>
+                        </div>
+                        <div class="day-progress">${progress}% выполнено</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderExercises() {
+            const container = document.getElementById('exerciseContainer');
+            const currentExercises = exercises[currentDay];
+            const schedule = daySchedule[currentDay];
+            
+            document.getElementById('currentDayLabel').textContent = 
+                `${schedule.icon} Упражнения (${schedule.duration})`;
+            
+            container.innerHTML = currentExercises.map(exercise => {
+                const isCompleted = completedExercises[exercise.id];
+                return `
+                    <div class="exercise-item ${isCompleted ? 'completed' : ''}" id="ex-${exercise.id}">
+                        <div class="exercise-header">
+                            <div class="checkbox ${isCompleted ? 'checked' : ''}" 
+                                 onclick="toggleExercise('${exercise.id}')"></div>
+                            <div class="exercise-content">
+                                <div class="exercise-top">
+                                    <div>
+                                        <div class="exercise-name">${exercise.name}</div>
+                                        <div class="exercise-target">${exercise.target}</div>
+                                    </div>
+                                    <div class="exercise-time">${exercise.time}</div>
+                                </div>
+                                <div class="exercise-description">${exercise.description}</div>
+                                <div class="exercise-sets">📊 ${exercise.sets}</div>
+                                <button class="expand-btn" onclick="toggleDetails('${exercise.id}')">
+                                    <span id="arrow-${exercise.id}">▼</span>
+                                    <span id="text-${exercise.id}">Подробнее</span>
+                                </button>
+                                <div class="exercise-details" id="details-${exercise.id}">
+                                    <div class="tips-box">
+                                        <div class="tips-title">💡 Важные советы:</div>
+                                        <div class="tips-content">${exercise.tips}</div>
+                                    </div>
+                                    ${exercise.image ? `<div class="exercise-image">${exercise.image}</div>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectDay(day) {
+            currentDay = day;
+            renderDaySelector();
+            renderExercises();
+        }
+
+        function toggleExercise(id) {
+            completedExercises[id] = !completedExercises[id];
+            localStorage.setItem('completedExercises', JSON.stringify(completedExercises));
+            renderDaySelector();
+            renderExercises();
+        }
+
+        function toggleDetails(id) {
+            const details = document.getElementById(`details-${id}`);
+            const arrow = document.getElementById(`arrow-${id}`);
+            const text = document.getElementById(`text-${id}`);
+            
+            if (details.classList.contains('show')) {
+                details.classList.remove('show');
+                arrow.textContent = '▼';
+                text.textContent = 'Подробнее';
+            } else {
+                details.classList.add('show');
+                arrow.textContent = '▲';
+                text.textContent = 'Скрыть детали';
+            }
+        }
+
+        function calculateDayProgress(day) {
+            const dayExercises = exercises[day];
+            const completed = dayExercises.filter(ex => completedExercises[ex.id]).length;
+            return Math.round((completed / dayExercises.length) * 100);
+        }
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
